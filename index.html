@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GeoFence Pro – Local Geofence System By M.Adeeb Ali Software Developer</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6fb;--panel:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--brand:#4f46e5;--ok:#16a34a;--bad:#dc2626;--map:#eef2f9;--grid:#d9e0ee;--font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1020;--panel:#131a30;--ink:#e8ecf8;--mute:#8b97b5;--line:#25304f;--brand:#818cf8;--ok:#4ade80;--bad:#f87171;--map:#0e1530;--grid:#1b2545}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1020;--panel:#131a30;--ink:#e8ecf8;--mute:#8b97b5;--line:#25304f;--brand:#818cf8;--ok:#4ade80;--bad:#f87171;--map:#0e1530;--grid:#1b2545}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font)}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),#06b6d4);display:grid;place-items:center;color:#fff;font-weight:700}
+h1{font-size:17px;margin:0}h1 small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.sp{flex:1}
+button,input,select{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--panel);padding:8px 12px;border-radius:9px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--brand)}button.p{background:var(--brand);border-color:var(--brand);color:#fff}
+button.on{background:var(--ok);border-color:var(--ok);color:#06270f}
+main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px 20px;max-width:1400px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat b{display:block;font-size:22px}.stat span{color:var(--mute);font-size:12px}
+.mapwrap{position:relative;height:min(62vh,560px);min-height:340px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+canvas{width:100%;height:100%;display:block;background:var(--map);touch-action:none;cursor:crosshair}
+.hud{position:absolute;left:10px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.tools button{width:36px;padding:6px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
+aside{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+input[type=text]{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:transparent;min-width:0}
+input[type=range]{flex:1;accent-color:var(--brand)}
+.zone{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.zone:first-of-type{border-top:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.zone div{flex:1;min-width:0}.zone small{color:var(--mute)}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
+.badge.in{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}
+.x{border:0;background:none;color:var(--mute);padding:2px 6px}.x:hover{color:var(--bad)}
+.log{max-height:240px;overflow:auto}
+.ev{padding:7px 0;border-top:1px solid var(--line);font-size:13px}.ev:first-child{border-top:0}
+.ev time{color:var(--mute);font-size:11px;display:block}
+.ev.enter b{color:var(--ok)}.ev.exit b{color:var(--bad)}
+#toasts{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:20}
+.toast{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brand);padding:10px 14px;border-radius:10px;box-shadow:0 8px 24px #0003;animation:in .25s}
+.toast.enter{border-left-color:var(--ok)}.toast.exit{border-left-color:var(--bad)}
+@keyframes in{from{transform:translateY(10px);opacity:0}}
+.hint{color:var(--mute);font-size:12px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">G</div>
+  <h1>GeoFence Pro<small>Local geofence monitoring system By M.Adeeb Ali Software Developer</small></h1>
+  <div class="sp"></div>
+  <button id="theme" title="Toggle theme">◐</button>
+  <button id="export">Export</button>
+</header>
+
+<main>
+  <section>
+    <div class="stats">
+      <div class="card stat"><b id="sZones">0</b><span>Active zones</span></div>
+      <div class="card stat"><b id="sIn">0</b><span>Currently inside</span></div>
+      <div class="card stat"><b id="sEv">0</b><span>Events logged</span></div>
+      <div class="card stat"><b id="sNear">–</b><span>Nearest zone edge</span></div>
+    </div>
+    <div class="mapwrap">
+      <canvas id="map"></canvas>
+      <div class="tools">
+        <button id="zin" title="Zoom in">+</button>
+        <button id="zout" title="Zoom out">−</button>
+        <button id="center" title="Center on device">◎</button>
+      </div>
+      <div class="hud" id="hud">–</div>
+    </div>
+    <p class="hint">Drag the blue device marker, use arrow keys, or start the simulation. Click empty map in “Add zone” mode to place a fence.</p>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Controls</h2>
+      <div class="row"><button id="sim" class="p" style="flex:1">▶ Start simulation</button><button id="gps" title="Use real device GPS">GPS</button></div>
+      <h2 style="margin-top:14px">New zone</h2>
+      <div class="row"><input type="text" id="name" placeholder="Zone name" maxlength="28"></div>
+      <div class="row"><span style="width:62px;color:var(--mute)">Radius</span><input type="range" id="rad" min="30" max="400" value="120"><b id="radv" style="width:50px;text-align:right">120 m</b></div>
+      <button id="addMode" style="width:100%">+ Add zone (click map)</button>
+    </div>
+    <div class="card"><h2>Zones</h2><div id="zones"></div></div>
+    <div class="card"><h2>Event log <button class="x" id="clr" style="float:right;text-transform:none">Clear</button></h2><div class="log" id="log"></div></div>
+  </aside>
+</main>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const R = 6371000, M_LAT = 111320;
+const COLORS = ["#6366f1","#06b6d4","#f59e0b","#ec4899","#10b981","#8b5cf6"];
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+const origin = { lat: 24.8607, lng: 67.0011 };
+const state = {
+  zones: store.get("gf.zones", [
+    { id: 1, name: "Home", lat: origin.lat + .0006, lng: origin.lng - .0010, r: 120, c: COLORS[0], inside: false },
+    { id: 2, name: "Office", lat: origin.lat - .0008, lng: origin.lng + .0014, r: 160, c: COLORS[1], inside: false }
+  ]),
+  device: { ...origin },
+  events: store.get("gf.events", []),
+  scale: 1.1, center: { ...origin },
+  sim: false, adding: false, drag: false, target: null, watch: null
+};
+
+const cv = $("#map"), ctx = cv.getContext("2d");
+let W = 0, H = 0;
+const mLng = lat => M_LAT * Math.cos(lat * Math.PI / 180);
+const toPx = (lat, lng) => ({
+  x: W / 2 + (lng - state.center.lng) * mLng(state.center.lat) * state.scale,
+  y: H / 2 - (lat - state.center.lat) * M_LAT * state.scale
+});
+const toGeo = (x, y) => ({
+  lat: state.center.lat - (y - H / 2) / (M_LAT * state.scale),
+  lng: state.center.lng + (x - W / 2) / (mLng(state.center.lat) * state.scale)
+});
+const haversine = (a, b) => {
+  const p = Math.PI / 180, dLa = (b.lat - a.lat) * p, dLo = (b.lng - a.lng) * p;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+
+function resize(){
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  W = r.width; H = r.height; cv.width = W * d; cv.height = H * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener("resize", () => { resize(); draw(); });
+
+function draw(){
+  const css = getComputedStyle(document.documentElement);
+  const grid = css.getPropertyValue("--grid"), mute = css.getPropertyValue("--mute"), ink = css.getPropertyValue("--ink");
+  ctx.clearRect(0, 0, W, H);
+  // grid every 100 m
+  const step = 100 * state.scale, ox = toPx(state.center.lat, state.center.lng);
+  ctx.strokeStyle = grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = ((ox.x % step) + step) % step; x < W; x += step){ ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (let y = ((ox.y % step) + step) % step; y < H; y += step){ ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+  // zones
+  for (const z of state.zones){
+    const p = toPx(z.lat, z.lng), r = z.r * state.scale;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7);
+    ctx.fillStyle = z.c + (z.inside ? "55" : "26"); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = z.c; ctx.setLineDash(z.inside ? [] : [6, 5]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = ink; ctx.font = "600 12px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(z.name, p.x, p.y - 2);
+    ctx.fillStyle = mute; ctx.font = "11px system-ui"; ctx.fillText(z.r + " m", p.x, p.y + 12);
+  }
+  // target path
+  const d = toPx(state.device.lat, state.device.lng);
+  if (state.sim && state.target){
+    const t = toPx(state.target.lat, state.target.lng);
+    ctx.strokeStyle = mute; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(t.x, t.y); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // device marker with pulse
+  const pulse = 14 + 6 * Math.sin(performance.now() / 300);
+  ctx.beginPath(); ctx.arc(d.x, d.y, pulse, 0, 7); ctx.fillStyle = "#3b82f633"; ctx.fill();
+  ctx.beginPath(); ctx.arc(d.x, d.y, 8, 0, 7); ctx.fillStyle = "#3b82f6"; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.stroke();
+  if (state.adding){ ctx.fillStyle = mute; ctx.font = "13px system-ui"; ctx.textAlign = "center"; ctx.fillText("Click to place new zone", W / 2, 24); }
+}
+
+function evaluate(){
+  let nearest = Infinity;
+  for (const z of state.zones){
+    const dist = haversine(state.device, z), inside = dist <= z.r;
+    nearest = Math.min(nearest, Math.abs(dist - z.r));
+    if (inside !== z.inside){
+      z.inside = inside;
+      pushEvent(inside ? "enter" : "exit", z);
+    }
+  }
+  render(nearest);
+}
+
+function pushEvent(type, z){
+  const e = { type, zone: z.name, t: Date.now() };
+  state.events.unshift(e); state.events = state.events.slice(0, 100);
+  store.set("gf.events", state.events); store.set("gf.zones", state.zones);
+  toast(type, `<b>${type === "enter" ? "Entered" : "Exited"}</b> ${esc(z.name)}`);
+  if (navigator.vibrate) try { navigator.vibrate(type === "enter" ? 80 : [40, 40, 40]); } catch {}
+}
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function toast(type, html){
+  const el = document.createElement("div");
+  el.className = "toast " + type; el.innerHTML = html;
+  $("#toasts").append(el); setTimeout(() => el.remove(), 3500);
+}
+
+function render(nearest = NaN){
+  $("#sZones").textContent = state.zones.length;
+  $("#sIn").textContent = state.zones.filter(z => z.inside).length;
+  $("#sEv").textContent = state.events.length;
+  $("#sNear").textContent = isFinite(nearest) ? Math.round(nearest) + " m" : "–";
+  $("#hud").textContent = `${state.device.lat.toFixed(5)}, ${state.device.lng.toFixed(5)}`;
+  $("#zones").innerHTML = state.zones.length ? state.zones.map(z => `
+    <div class="zone"><span class="dot" style="background:${z.c}"></span>
+      <div><b>${esc(z.name)}</b><br><small>${z.r} m radius · ${Math.round(haversine(state.device, z))} m away</small></div>
+      <span class="badge ${z.inside ? "in" : ""}">${z.inside ? "Inside" : "Outside"}</span>
+      <button class="x" data-del="${z.id}" aria-label="Delete ${esc(z.name)}">✕</button></div>`).join("")
+    : '<small style="color:var(--mute)">No zones yet.</small>';
+  $("#log").innerHTML = state.events.length ? state.events.slice(0, 30).map(e => `
+    <div class="ev ${e.type}"><b>${e.type === "enter" ? "ENTER" : "EXIT"}</b> · ${esc(e.zone)}
+    <time>${new Date(e.t).toLocaleTimeString()}</time></div>`).join("")
+    : '<small style="color:var(--mute)">No events yet.</small>';
+}
+
+// Interaction
+function pos(e){ const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+cv.addEventListener("pointerdown", e => {
+  const p = pos(e);
+  if (state.adding){
+    const g = toGeo(p.x, p.y), name = $("#name").value.trim() || "Zone " + (state.zones.length + 1);
+    state.zones.push({ id: Date.now(), name, lat: g.lat, lng: g.lng, r: +$("#rad").value, c: COLORS[state.zones.length % COLORS.length], inside: false });
+    store.set("gf.zones", state.zones); $("#name").value = ""; setAdd(false); evaluate(); return;
+  }
+  const d = toPx(state.device.lat, state.device.lng);
+  if (Math.hypot(p.x - d.x, p.y - d.y) < 24){ state.drag = true; state.sim && toggleSim(); cv.setPointerCapture(e.pointerId); }
+});
+cv.addEventListener("pointermove", e => {
+  if (!state.drag) return;
+  const p = pos(e), g = toGeo(p.x, p.y); state.device.lat = g.lat; state.device.lng = g.lng; evaluate();
+});
+cv.addEventListener("pointerup", () => state.drag = false);
+cv.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+addEventListener("keydown", e => {
+  const k = { ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+  if (!k || e.target.tagName === "INPUT") return; e.preventDefault();
+  state.device.lat += k[0] * 8 / M_LAT; state.device.lng += k[1] * 8 / mLng(state.device.lat); evaluate();
+});
+const zoom = f => { state.scale = Math.min(6, Math.max(.25, state.scale * f)); };
+$("#zin").onclick = () => zoom(1.3); $("#zout").onclick = () => zoom(1 / 1.3);
+$("#center").onclick = () => state.center = { ...state.device };
+$("#rad").oninput = e => $("#radv").textContent = e.target.value + " m";
+function setAdd(v){ state.adding = v; $("#addMode").classList.toggle("on", v); $("#addMode").textContent = v ? "Click on map to place…" : "+ Add zone (click map)"; }
+$("#addMode").onclick = () => setAdd(!state.adding);
+$("#zones").onclick = e => {
+  const id = e.target.closest("[data-del]")?.dataset.del; if (!id) return;
+  state.zones = state.zones.filter(z => z.id != id); store.set("gf.zones", state.zones); evaluate();
+};
+$("#clr").onclick = () => { state.events = []; store.set("gf.events", []); render(); };
+$("#theme").onclick = () => {
+  const r = document.documentElement, dark = getComputedStyle(r).colorScheme.includes("dark");
+  r.dataset.theme = dark ? "light" : "dark";
+};
+$("#export").onclick = () => {
+  const blob = new Blob([JSON.stringify({ zones: state.zones, events: state.events }, null, 2)], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "geofence-data.json" });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 500);
+};
+
+// Simulation: device roams between random waypoints near zones
+function toggleSim(){
+  state.sim = !state.sim; state.target = null;
+  const b = $("#sim"); b.textContent = state.sim ? "■ Stop simulation" : "▶ Start simulation";
+  b.classList.toggle("p", !state.sim);
+}
+$("#sim").onclick = toggleSim;
+function pickTarget(){
+  const z = state.zones.length ? state.zones[Math.random() * state.zones.length | 0] : { ...origin, r: 100 };
+  const a = Math.random() * 6.283, d = z.r * (Math.random() * 1.6);
+  state.target = { lat: z.lat + Math.sin(a) * d / M_LAT, lng: z.lng + Math.cos(a) * d / mLng(z.lat) };
+}
+let last = performance.now();
+function loop(now){
+  const dt = Math.min((now - last) / 1000, .1); last = now;
+  if (state.sim){
+    if (!state.target) pickTarget();
+    const dLat = (state.target.lat - state.device.lat) * M_LAT, dLng = (state.target.lng - state.device.lng) * mLng(state.device.lat);
+    const dist = Math.hypot(dLat, dLng), step = 28 * dt;
+    if (dist < step) {
+  state.device = { ...state.target };
+  state.target = null;
+}
+    else { state.device.lat += dLat / dist * step / M_LAT; state.device.lng += dLng / dist * step / mLng(state.device.lat); }
+    evaluate();
+  }
+  draw(); requestAnimationFrame(loop);
+}
+
+// Real GPS (optional)
+$("#gps").onclick = () => {
+  if (!("geolocation" in navigator)) return toast("", "Geolocation is not supported here.");
+  if (state.watch !== null){ navigator.geolocation.clearWatch(state.watch); state.watch = null; $("#gps").classList.remove("on"); return; }
+  state.sim && toggleSim();
+  state.watch = navigator.geolocation.watchPosition(p => {
+    state.device = { lat: p.coords.latitude, lng: p.coords.longitude }; state.center = { ...state.device }; evaluate();
+  }, () => { toast("exit", "Location permission denied or unavailable."); state.watch = null; $("#gps").classList.remove("on"); }, { enableHighAccuracy: true });
+  $("#gps").classList.add("on");
+};
+
+resize(); evaluate(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
